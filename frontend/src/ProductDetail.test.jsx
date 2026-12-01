@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import ProductDetail from './ProductDetail';
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
-const product = { name: 'Sterile Pipette Tips', description: 'Laboratory tips.', price: 24.99, vendor: 'Example Vendor', specifications: { Material: 'Polypropylene' } };
+const product = { name: 'Sterile Pipette Tips', description: 'Laboratory tips.', price: 24.99, vendor: 'Example Vendor', vendorId: 'example-vendor', specifications: { Material: 'Polypropylene' } };
 
 it('loads details from the API and renders vendor specifications', async () => {
   const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => product });
@@ -13,6 +13,7 @@ it('loads details from the API and renders vendor specifications', async () => {
   expect(screen.getByRole('status').textContent).toContain('Loading');
   expect(await screen.findByRole('heading', { name: product.name })).toBeTruthy();
   for (const text of ['$24.99', product.vendor, product.description, 'Polypropylene']) expect(screen.getByText(text)).toBeTruthy();
+  expect(screen.getByRole('link', { name: product.vendor }).getAttribute('href')).toBe('/vendors/example-vendor');
   expect(fetchMock.mock.calls[0][0]).toBe('/api/products/1');
 });
 

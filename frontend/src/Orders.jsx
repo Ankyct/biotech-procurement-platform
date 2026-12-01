@@ -1,0 +1,118 @@
+import { useEffect, useState } from 'react';
+
+const FULFILLMENT_STATUSES = {
+  PREPARING: 'Preparing',
+  SHIPPED: 'Shipped',
+  OUT_FOR_DELIVERY: 'Out for Delivery',
+  DELIVERED: 'Delivered',
+};
+const STATUS_LABELS = { CONFIRMED: 'Confirmed', ...FULFILLMENT_STATUSES };
+
+export default function Orders({ id }) {
+  const [state, setState] = useState({ status: 'loading' });
+  const [selection, setSelection] = useState('');
+  const [saveStatus, setSaveStatus] = useState('idle');
+  const endpoint = id ? `/api/orders/${id}` : '/api/orders';
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const options = { signal: controller.signal };
+
+    async function load() {
+      try {
+        const [account, response] = await Promise.all([
+          fetch('/api/auth/me', options),
+          fetch(endpoint, options),
+        ]);
+        if (controller.signal.aborted) return;
+        if (account.status === 401 || response.status === 401) {
+          window.location.href = '/login';
+          return;
+        }
+        if (response.status === 404) {
+          setState({ status: 'missing' });
+          return;
+        }
+        if (!account.ok || !response.ok) throw new Error('Request failed');
+        const [{ role }, data] = await Promise.all([account.json(), response.json()]);
+        if (controller.signal.aborted) return;
+        setState({ status: 'ready', role, data });
+        if (id && data.status !== 'CONFIRMED') setSelection(data.status);
+      } catch {
+        if (!controller.signal.aborted) setState({ status: 'error' });
+      }
+    }
+
+    load();
+    return () => controller.abort();
+  }, [endpoint, id]);
+
+  async function save(event) {
+    event.preventDefault();
+    setSaveStatus('saving');
+    try {
+      const response = await fetch(`${endpoint}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: selection }),
+      });
+      if (response.status === 401) {
+        window.location.href = '/login';
+        return;
+      }
+      if (!response.ok) throw new Error('Update failed');
+      setState((current) => ({ ...current, data: { ...current.data, status: selection } }));
+      setSaveStatus('saved');
+    } catch {
+      setSaveStatus('error');
+    }
+  }
+
+  const { status, role, data } = state;
+
+  return (
+    <main>
+      {id && <a href="/orders">← Back to Orders</a>}
+      <h1>{id ? `Order #${id}` : 'Orders'}</h1>
+      {status === 'loading' && <p role="status">Loading orders…</p>}
+      {status === 'missing' && <p>Order not found.</p>}
+      {status === 'error' && <p role="alert">Unable to load orders. Please try again.</p>}
+      {status === 'ready' && !id && (data.length ? (
+        <ul>
+          {data.map((order) => (
+            <li key={order.id}>
+              <a href={`/orders/${order.id}`}>#{order.id} · {order.itemName}</a>
+              {' — '}{STATUS_LABELS[order.status]}
+            </li>
+          ))}
+        </ul>
+      ) : <p>No orders yet.</p>)}
+      {status === 'ready' && id && (
+        <article>
+          <h2>{data.itemName}</h2>
+          <dl><div className="spec"><dt>Status</dt><dd>{STATUS_LABELS[data.status]}</dd></div></dl>
+          {role === 'VENDOR' && (
+            <form onSubmit={save}>
+              <label htmlFor="order-status">Update status</label>
+              <select id="order-status" value={selection} disabled={saveStatus === 'saving'}
+                onChange={(event) => {
+                  setSelection(event.target.value);
+                  setSaveStatus('idle');
+                }}>
+                <option value="" disabled>Select a status</option>
+                {Object.entries(FULFILLMENT_STATUSES).map(([value, label]) => (
+                  <option key={value} value={value}>{label}</option>
+                ))}
+              </select>
+              <button disabled={!selection || selection === data.status || saveStatus === 'saving'}>
+                {saveStatus === 'saving' ? 'Saving…' : 'Save status'}
+              </button>
+            </form>
+          )}
+          {saveStatus === 'saved' && <p role="status">Order status saved.</p>}
+          {saveStatus === 'error' && <p role="alert">Unable to save the order status. Please try again.</p>}
+        </article>
+      )}
+    </main>
+  );
+}
