@@ -26,7 +26,9 @@ export default function ProductDetail({ id }) {
     {status === 'ready' && <article>
       <p className="eyebrow">PRODUCTS & SERVICES</p>
       <h1>{state.product.name}</h1>
-      <p>{state.product.vendor}</p>
+      <p>{state.product.vendorId
+        ? <a href={`/vendors/${encodeURIComponent(state.product.vendorId)}`}>{state.product.vendor}</a>
+        : state.product.vendor}</p>
       <p className="price">{new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(state.product.price)}</p>
       <p>{state.product.description}</p>
       <h2>Specifications</h2>
