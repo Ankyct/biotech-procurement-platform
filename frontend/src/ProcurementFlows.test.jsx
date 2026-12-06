@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import AccountLayout from './AccountLayout';
 import Orders from './Orders';
 import VendorProfile from './VendorProfile';
+import { CartProvider } from './CartContext';
 
 afterEach(() => {
   cleanup();
@@ -54,18 +55,24 @@ it('shows the saved status to the customer without edit controls', async () => {
 });
 
 it('collapses account navigation while keeping the current content visible', () => {
-  const orders = render(<AccountLayout section="orders"><main><h1>Orders</h1></main></AccountLayout>);
+  const orders = render(<CartProvider><AccountLayout section="orders"><main><h1>Orders</h1></main></AccountLayout></CartProvider>);
   const links = screen.getAllByRole('link');
-  expect(links.map((link) => link.textContent)).toEqual(['Account', 'Orders']);
-  expect(links[1].getAttribute('href')).toBe('/orders');
-  expect(links[1].getAttribute('aria-current')).toBe('true');
+
+  expect(links.map(link => link.textContent)).toEqual([
+    'Account',
+    'Search',
+    'Orders',
+    'Cart'
+  ]);
+  expect(links[2].getAttribute('href')).toBe('/orders');
+  expect(links[2].getAttribute('aria-current')).toBe('true');
 
   fireEvent.click(screen.getByRole('button', { name: 'Collapse account navigation' }));
   expect(screen.queryByRole('navigation')).toBeNull();
   expect(screen.getByRole('heading', { name: 'Orders' })).toBeTruthy();
 
   orders.unmount();
-  render(<AccountLayout><main><h1>Products &amp; Services</h1></main></AccountLayout>);
+  render(<CartProvider><AccountLayout><main><h1>Products &amp; Services</h1></main></AccountLayout></CartProvider>);
   expect(screen.queryByRole('navigation')).toBeNull();
   expect(screen.getByRole('heading', { name: 'Products & Services' })).toBeTruthy();
 
