@@ -185,8 +185,23 @@ customer email: `customer@example.com`
 customer password: `customer123`
 
 vendor email: `vendor@example.com`
-vendor password: `vendor@example.com`
+vendor password: `vendor123`
 
 Upon logging in, a new link pops up next to the now log out button and displays the users preferred name and account type.
 
 Clicking on this will display the users profile, showing their email, preferred name, lab/company they are affiliated with, and account type. 
+
+
+## US6: Shopping Cart
+
+Customers can add products and services to their shopping cart from the search results or product detail pages.
+
+- Add products to the cart and adjust quantities.
+- View cart items, prices, quantities, subtotals, and total price.
+- Remove products from the cart.
+- Cart data is saved in the H2 database.
+
+**User Roles:**
+- **Customer:** Can view and manage their cart.
+- **Vendor:** Cannot see or use shopping cart features.
+- **Guest:** Can see Cart and Add to Cart, but must log in before using them.
