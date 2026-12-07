@@ -4,7 +4,7 @@ CREATE TABLE IF NOT EXISTS procurement_orders (
     vendor_id BIGINT NOT NULL,
     item_name VARCHAR(255) NOT NULL,
     status VARCHAR(32) NOT NULL CHECK (
-        status IN ('CONFIRMED', 'PREPARING', 'SHIPPED', 'OUT_FOR_DELIVERY', 'DELIVERED')
+        status IN ('CONFIRMED', 'PREPARING', 'SHIPPED', 'OUT_FOR_DELIVERY', 'DELIVERED','CANCELED')
     )
 );
 

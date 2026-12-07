@@ -69,11 +69,25 @@ public class OrderStatusController {
         } catch (IllegalArgumentException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid fulfillment status");
         }
-        if (status == OrderStatus.CONFIRMED) {
+        if (status == OrderStatus.CONFIRMED || status == OrderStatus.CANCELED) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid fulfillment status");
         }
         if (!orders.update(id, user.id(), status)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+    }
+
+    @PostMapping("/{id}/cancel")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void cancel(@PathVariable long id, HttpSession session){
+        AppUser user = requireUser(session);
+        if (user.role() != Role.CUSTOMER){
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+        orders.find(id,user)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        if(!orders.cancel(id, user.id())){
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Only orders that haven't been shipped can be canceled");
         }
     }
 

@@ -71,14 +71,23 @@ public class OrderStatusRepository {
     public boolean update(long id, long vendorId, OrderStatus status) {
         return jdbc.sql("""
                 UPDATE procurement_orders SET status = :status
-                WHERE id = :orderId AND vendor_id = :vendorId
+                WHERE id = :orderId AND vendor_id = :vendorId AND status <> 'CANCELED'
                 """)
             .param("status", status.name())
             .param("orderId", id)
             .param("vendorId", vendorId)
             .update() == 1;
     }
-
+    public boolean cancel(long id, long customer_id){
+        return jdbc.sql("""
+            UPDATE procurement_orders SET status = 'CANCELED'
+            WHERE id = :orderId AND customer_id = :customerId
+            AND status IN ('CONFIRMED', 'PREPARING')
+            """)
+        .param("orderId", id)
+        .param("customerId", customer_id)
+        .update() == 1;
+    }
     private JdbcClient.StatementSpec orderQuery(AppUser user, String suffix) {
         String ownerColumn = user.role() == Role.VENDOR ? "vendor_id" : "customer_id";
         return jdbc.sql("SELECT id, item_name, status FROM procurement_orders WHERE "
