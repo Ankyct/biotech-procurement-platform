@@ -14,8 +14,7 @@ Contributed to the backend environment setup and implemented product search func
 something
 
 #### - Wanzi Xiao
-something
-
+Implemented US5 and US8 across the frontend and backend. For US5, I connected product detail pages to vendor profiles and added a link that opens the vendor’s official website in a new tab when a URL is available. For US8, I built the order status workflow so vendors can update their own orders and customers can see the saved status on the order details page. I also added a fixed, collapsible sidebar that gives users access to Account and Orders from anywhere in the app.
 
 ## Project Purpose
 This project aims to build a procurement platform to improve the efficiency of the purchasing process. The platform will help lab members find and compare products from different vendors, organize purchasing information, and better manage their orders in one place.
