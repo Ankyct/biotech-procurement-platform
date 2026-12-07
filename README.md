@@ -5,7 +5,7 @@
 
 ## Team Members and Contributions:
 #### - Simon Cochran
-something
+Implemented US1: User login system which allows a user to select customer or vendor then login to their account. They are then able to see some of their account information by clicking on a url next to the login button or by clicking the account tab on the menu. I also implemented US10: vendor contact and order log which allows only customers to view their history of vendors they have ordered from by clicking on the Vendors tab on the menu. I created the deployment diagram as well.
 
 #### - Kelly Zheng Feng
 Contributed to the backend environment setup and implemented product search functionality. Primarily worked on the order processing flow, including adding products to the shopping cart, managing cart items, placing orders, and implementing a frontend-based simulated payment system. Also improved some pages layout, contributed to README documentation throughout the project, and tested the shopping cart and checkout functionality.
@@ -261,3 +261,12 @@ Vendors can select an order and update its status to one of the following:
 - Delivered
 
 The updated order status is saved by the system. Customers can view the updated status on their order details page to track the progress of their orders.
+
+
+## US10: View Vendor Contact and Order Log
+
+Customers are given a new tab on the left sidebar menu called "Vendors" where they can view their vendor contact log.
+
+- A customer is able to see all vendors they have previously contacted.
+- Each vendor will have a link to their information and website.
+- Each vendor will also have an information bubble telling the customer how they interacted with the vendor in the past.
