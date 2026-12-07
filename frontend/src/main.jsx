@@ -10,6 +10,7 @@ import Orders from './Orders';
 import Cart from './Cart';
 import {CartProvider} from './CartContext';
 import './styles.css';
+import ChatPanel from './chat/ChatPanel';
 
 const path = window.location.pathname;
 const match = path.match(/^\/products\/([^/]+)\/?$/);
@@ -25,6 +26,7 @@ function Page() {
   if (vendor) return <VendorProfile id={vendor[1]} />;
   if (isOrders) return <Orders id={order?.[1]} />;
   if (isCart) return <Cart />;
+  if (path =='/chat') return <main><h1>Chat</h1><ChatPanel /></main>;
   if (path === '/') return <ProductSearch />;
   if (path === '/login') return <Login />;
   if (isAccount) return <Account />;
