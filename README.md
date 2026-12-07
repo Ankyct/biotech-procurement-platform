@@ -205,3 +205,13 @@ Customers can add products and services to their shopping cart from the search r
 - **Customer:** Can view and manage their cart.
 - **Vendor:** Cannot see or use shopping cart features.
 - **Guest:** Can see Cart and Add to Cart, but must log in before using them.
+
+
+
+## US10: View Vendor Contact and Order Log
+
+Customers are given a new tab on the left sidebar menu called "Vendors" where they can view their vendor contact log.
+
+- A customer is able to see all vendors they have previously contacted.
+- Each vendor will have a link to their information and website.
+- Each vendor will also have an information bubble telling the customer how they interacted with the vendor in the past.
