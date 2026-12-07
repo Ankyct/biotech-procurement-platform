@@ -140,14 +140,6 @@ export default function ProductDetail({ id }) {
               {cartError}
             </p>
           )}
-
-          <button
-            type="button"
-            className="buy-now-button"
-            disabled
-          >
-            Buy Now (Coming Soon)
-          </button>
         </aside>
       )}
     </article>)}

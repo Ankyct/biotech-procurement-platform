@@ -485,16 +485,6 @@ form button {
   margin: 0;
 }
 
-.buy-now-button {
-  border: 1px solid #b5c4cb;
-  border-radius: 999px;
-  background: white;
-  color: #71848c;
-  padding: 12px 20px;
-  font: inherit;
-  cursor: not-allowed;
-}
-
 @media (max-width: 750px) {
   .product-detail-card {
     grid-template-columns: 1fr;
