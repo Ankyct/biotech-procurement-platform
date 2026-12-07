@@ -236,15 +236,19 @@ Customers can add products and services to their shopping cart from the search r
 - **Vendor:** Cannot see or use shopping cart features.
 - **Guest:** Can see Cart and Add to Cart, but must log in before using them.
 
+## US7: Place an Order
+
+Customers can select specific products from their shopping cart and proceed to checkout. The system calculates the total price based on the selected items and quantities. Once checkout is completed successfully, the system generates a unique order number, saves the order details, and associates each order with the corresponding vendor. Purchased items are removed from the cart, while unselected items remain. Customers can then view their orders, including product details, quantities, prices, and order statuses, in the Orders section.
+
+## US12: Pay for an Order
+
+Customers can complete checkout through a frontend-based simulated payment system that offers Credit/Debit Card, PayPal, and Venmo as payment options. The payment popup allows users to simulate either a successful or failed transaction without connecting to a real payment gateway. If the payment succeeds, the system displays a confirmation and proceeds with order creation through the backend. If it fails, an error message is displayed, no order is created, and the shopping cart remains unchanged so customers can try again. No real payment transactions are processed.
+
 ## US5: Access to Vendor's Official Website
 
 Customers can access a vendor's official website to learn more about the vendor and its products or services.
 
 If a website URL is available, a clickable link is displayed on the vendor's profile. Clicking the link opens the vendor's official website in a new browser tab without leaving the procurement platform.
-
-## US7: Place an Order
-
-Customers can select specific products from their shopping cart and proceed to checkout. The system calculates the total price based on the selected items and quantities. Once checkout is completed successfully, the system generates a unique order number, saves the order details, and associates each order with the corresponding vendor. Purchased items are removed from the cart, while unselected items remain. Customers can then view their orders, including product details, quantities, prices, and order statuses, in the Orders section.
 
 ## US8: Update Order Status
 
@@ -258,7 +262,3 @@ Vendors can select an order and update its status to one of the following:
 - Delivered
 
 The updated order status is saved by the system. Customers can view the updated status on their order details page to track the progress of their orders.
-
-## US12: Pay for an Order
-
-Customers can complete checkout through a frontend-based simulated payment system that offers Credit/Debit Card, PayPal, and Venmo as payment options. The payment popup allows users to simulate either a successful or failed transaction without connecting to a real payment gateway. If the payment succeeds, the system displays a confirmation and proceeds with order creation through the backend. If it fails, an error message is displayed, no order is created, and the shopping cart remains unchanged so customers can try again. No real payment transactions are processed.
