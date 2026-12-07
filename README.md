@@ -205,3 +205,22 @@ Customers can add products and services to their shopping cart from the search r
 - **Customer:** Can view and manage their cart.
 - **Vendor:** Cannot see or use shopping cart features.
 - **Guest:** Can see Cart and Add to Cart, but must log in before using them.
+
+## US5: Access to Vendor's Official Website
+
+Customers can access a vendor's official website to learn more about the vendor and its products or services.
+
+If a website URL is available, a clickable link is displayed on the vendor's profile. Clicking the link opens the vendor's official website in a new browser tab without leaving the procurement platform.
+
+## US8: Update Order Status
+
+Vendors can update the status of confirmed orders to keep customers informed about their order progress.
+
+Vendors can select an order and update its status to one of the following:
+
+- Preparing
+- Shipped
+- Out for Delivery
+- Delivered
+
+The updated order status is saved by the system. Customers can view the updated status on their order details page to track the progress of their orders.
