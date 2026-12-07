@@ -285,6 +285,20 @@ it('checks out only selected products', async () => {
     screen.getByRole('button', { name: 'Checkout (2)' })
   );
 
+  // Select a demo payment method.
+  fireEvent.click(
+    screen.getByRole('radio', { name: 'Credit / Debit Card' })
+  );
+
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Continue' })
+  );
+
+  // Complete simulated payment.
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Success' })
+  );
+
   await waitFor(() => {
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/orders',
@@ -296,4 +310,50 @@ it('checks out only selected products', async () => {
       })
     );
   });
+});
+
+it('keeps the cart unchanged when payment fails', async () => {
+  const fetchMock = setupCartMock(2);
+
+  render(
+    <CartProvider>
+      <Cart />
+    </CartProvider>
+  );
+
+  await screen.findByRole('heading', { name: 'PCR Kit' });
+
+  fireEvent.click(
+    screen.getByRole('checkbox', { name: 'Select PCR Kit' })
+  );
+
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Checkout (2)' })
+  );
+
+  fireEvent.click(
+    screen.getByRole('radio', { name: 'PayPal' })
+  );
+
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Continue' })
+  );
+
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Fail' })
+  );
+
+  expect(screen.getByText('Payment Failed')).toBeTruthy();
+
+  // Failed payment must not create an order.
+  expect(
+    fetchMock.mock.calls.some(
+      ([url, options]) =>
+        url === '/api/orders' && options?.method === 'POST'
+    )
+  ).toBe(false);
+
+  // Cart should still contain the same product and quantity.
+  expect(screen.getByText('Subtotal: $240.00')).toBeTruthy();
+  expect(screen.getByText('Total: $240.00')).toBeTruthy();
 });

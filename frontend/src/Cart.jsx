@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useCart } from './CartContext';
+import PaymentModal from './PaymentModal';
 
 const formatPrice = (price) =>
   new Intl.NumberFormat('en-US', {
@@ -15,8 +16,7 @@ export default function Cart() {
     loading,
     error,
     updateQuantity,
-    removeFromCart,
-    checkout
+    removeFromCart
   } = useCart();
 
   const [selectedIds, setSelectedIds] = useState([]);
@@ -56,7 +56,7 @@ export default function Cart() {
   const [busyId, setBusyId] = useState(null);
   const [actionError, setActionError] = useState('');
   const [accessError, setAccessError] = useState('');
-  const [checkingOut, setCheckingOut] = useState(false);
+  const [showPayment, setShowPayment] = useState(false);
 
   // Redirect users who are not logged in.
   useEffect(() => {
@@ -108,26 +108,13 @@ export default function Cart() {
     }
   }
 
-  async function handleCheckout() {
-    if (selectedItems.length === 0 || checkingOut) {
+  function handleCheckout() {
+    if (selectedItems.length === 0 || busyId !== null) {
       return;
     }
 
-    setCheckingOut(true);
     setActionError('');
-
-    try {
-      const result = await checkout(
-        selectedItems.map((item) => item.productId)
-      );
-
-      // Go to Orders after checkout.
-      window.location.href =
-        `/orders?new=${result.orderIds.join(',')}`;
-    } catch (err) {
-      setActionError(err.message);
-      setCheckingOut(false);
-    }
+    setShowPayment(true);
   }
 
   return (
@@ -261,18 +248,28 @@ export default function Cart() {
               type="button"
               className="cart-checkout-button"
               disabled={
-                selectedItems.length === 0 ||
-                checkingOut ||
-                busyId !== null
+                selectedItems.length === 0 || busyId !== null
               }
               onClick={handleCheckout}
             >
-              {checkingOut
-                ? 'Placing Order...'
-                : `Checkout (${selectedCount})`}
+              Checkout ({selectedCount})
             </button>
           </div>
         </>
+      )}
+
+      {showPayment && (
+        <PaymentModal
+          total={selectedTotal}
+          selectedProductIds={selectedItems.map(
+            (item) => item.productId
+          )}
+          onClose={() => setShowPayment(false)}
+          onSuccess={(orderIds) => {
+            window.location.href =
+              `/orders?new=${orderIds.join(',')}`;
+          }}
+        />
       )}
     </main>
   );
