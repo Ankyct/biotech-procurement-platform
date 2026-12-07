@@ -37,7 +37,7 @@ it('lets the vendor save an order status', async () => {
   fireEvent.change(await screen.findByLabelText('Update status'), { target: { value: 'OUT_FOR_DELIVERY' } });
   fireEvent.click(screen.getByRole('button', { name: 'Save status' }));
   await screen.findByText('Order status saved.');
-  expect(screen.getByText('Out for Delivery', { selector: 'dd' })).toBeTruthy();
+  expect(screen.getByText('Out for Delivery', { selector: '.order-status' })).toBeTruthy();
   expect(fetchMock).toHaveBeenLastCalledWith('/api/orders/1001/status', {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },

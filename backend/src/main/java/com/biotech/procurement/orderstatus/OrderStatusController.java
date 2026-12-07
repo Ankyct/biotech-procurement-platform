@@ -15,17 +15,35 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
+import com.biotech.procurement.orderprocessing.CheckoutService;
+import org.springframework.web.bind.annotation.PostMapping;
 
 @RestController
 @RequestMapping("/api/orders")
 public class OrderStatusController {
     private final CurrentUser currentUser;
     private final OrderStatusRepository orders;
+    private final CheckoutService checkoutService;
 
-    public OrderStatusController(CurrentUser currentUser, OrderStatusRepository orders) {
+    public OrderStatusController(CurrentUser currentUser, OrderStatusRepository orders, CheckoutService checkoutService) {
         this.currentUser = currentUser;
         this.orders = orders;
+        this.checkoutService = checkoutService;
     }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public CheckoutService.CheckoutResponse checkout(
+            @RequestBody CheckoutRequest body,
+            HttpSession session) {
+
+        return checkoutService.checkout(
+                requireUser(session),
+                body.selectedProductIds()
+        );
+    }
+
+    public record CheckoutRequest(List<Long> selectedProductIds) {}
 
     @GetMapping
     public List<OrderDetails> list(HttpSession session) {

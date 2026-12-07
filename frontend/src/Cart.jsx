@@ -15,12 +15,48 @@ export default function Cart() {
     loading,
     error,
     updateQuantity,
-    removeFromCart
+    removeFromCart,
+    checkout
   } = useCart();
+
+  const [selectedIds, setSelectedIds] = useState([]);
+
+  const allSelected =
+    items.length > 0 &&
+    items.every((item) => selectedIds.includes(item.productId));
+
+  const selectedItems = items.filter((item) =>
+    selectedIds.includes(item.productId)
+  );
+
+  const selectedCount = selectedItems.reduce(
+    (sum, item) => sum + item.quantity,
+    0
+  );
+
+  const selectedTotal = selectedItems.reduce(
+    (sum, item) => sum + item.subtotal,
+    0
+  );
+
+  function toggleItem(productId) {
+    setSelectedIds((previous) =>
+      previous.includes(productId)
+        ? previous.filter((id) => id !== productId)
+        : [...previous, productId]
+    );
+  }
+
+  function toggleAll() {
+    setSelectedIds(
+      allSelected ? [] : items.map((item) => item.productId)
+    );
+  }
 
   const [busyId, setBusyId] = useState(null);
   const [actionError, setActionError] = useState('');
   const [accessError, setAccessError] = useState('');
+  const [checkingOut, setCheckingOut] = useState(false);
 
   // Redirect users who are not logged in.
   useEffect(() => {
@@ -72,6 +108,28 @@ export default function Cart() {
     }
   }
 
+  async function handleCheckout() {
+    if (selectedItems.length === 0 || checkingOut) {
+      return;
+    }
+
+    setCheckingOut(true);
+    setActionError('');
+
+    try {
+      const result = await checkout(
+        selectedItems.map((item) => item.productId)
+      );
+
+      // Go to Orders after checkout.
+      window.location.href =
+        `/orders?new=${result.orderIds.join(',')}`;
+    } catch (err) {
+      setActionError(err.message);
+      setCheckingOut(false);
+    }
+  }
+
   return (
     <main className="cart-page">
       <h1>Shopping Cart</h1>
@@ -94,12 +152,34 @@ export default function Cart() {
         </div>
       ) : (
         <>
+          <div className="cart-select-all">
+            <label>
+              <input
+                type="checkbox"
+                checked={allSelected}
+                onChange={toggleAll}
+              />
+              Select All
+            </label>
+          </div>
+
           <div className="cart-items">
             {items.map((item) => (
               <article
-                className="cart-item"
+                className={`cart-item ${
+                  selectedIds.includes(item.productId)
+                    ? 'cart-item-selected'
+                    : ''
+                }`}
                 key={item.productId}
               >
+                <input
+                  type="checkbox"
+                  className="cart-item-checkbox"
+                  checked={selectedIds.includes(item.productId)}
+                  onChange={() => toggleItem(item.productId)}
+                  aria-label={`Select ${item.name}`}
+                />
                 <div className="cart-item-info">
                   <h2>
                     <a href={`/products/${item.productId}`}>
@@ -169,17 +249,28 @@ export default function Cart() {
           <div className="cart-summary">
             <h2>Cart Summary</h2>
 
-            <p>
-              Total Items: {count}
-            </p>
+            <p>Total Items: {count}</p>
+
+            <p>Selected Items: {selectedCount}</p>
 
             <h3>
-              Total: {formatPrice(total)}
+              Total: {formatPrice(selectedTotal)}
             </h3>
 
-            <p>
-              Checkout will be available later.
-            </p>
+            <button
+              type="button"
+              className="cart-checkout-button"
+              disabled={
+                selectedItems.length === 0 ||
+                checkingOut ||
+                busyId !== null
+              }
+              onClick={handleCheckout}
+            >
+              {checkingOut
+                ? 'Placing Order...'
+                : `Checkout (${selectedCount})`}
+            </button>
           </div>
         </>
       )}
