@@ -819,6 +819,54 @@ form button {
   }
 }
 
+.order-actions{
+  margin-top: 16px;
+}
+
+.order-cancel-button{
+  padding: 10px 22px;
+  background: white;
+  color: #b91c1c;
+  border: 1px solid #dc2626;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.order-cancel-button:hover:not(:disabled) {
+  background: #fee2e2;
+}
+
+.order-cancel-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.order-message {
+  margin: 12px 0 0;
+  font-size: 0.9rem;
+}
+
+.order-message-success {
+  color: #16803c;
+}
+
+.order-message-error {
+  color: #b42318;
+}
+
+/* Red version of the status pill for canceled orders */
+.order-status-canceled {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+/* Confirmation dialog (reuses .payment-overlay / .payment-modal) */
+.confirm-modal { max-width: 400px; }
+.confirm-modal p { margin: 0; color: #475569; }
+.confirm-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; }
+.confirm-keep-button,
+.confirm-danger-button { padding: 11px 20px; border-radius: 9px; font-size: 15px; font-weight: 600; }
+.confirm-keep-button { background: white; color: #246c7d; border: 1px solid #246c7d; }
+.confirm-danger-button { background: #dc2626; color: white; border: 1px solid #dc2626; }
 /* Vendor Interaction Log */
 .interaction-list {
   list-style: none;

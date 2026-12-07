@@ -6,7 +6,8 @@ const FULFILLMENT_STATUSES = {
   OUT_FOR_DELIVERY: 'Out for Delivery',
   DELIVERED: 'Delivered',
 };
-const STATUS_LABELS = { CONFIRMED: 'Confirmed', ...FULFILLMENT_STATUSES };
+const STATUS_LABELS = { CONFIRMED: 'Confirmed', ...FULFILLMENT_STATUSES, CANCELED: 'Canceled' };
+const CANCELABLE_STATUSES = ['CONFIRMED','PREPARING'];
 
 const formatPrice = (price) =>
   new Intl.NumberFormat('en-US', {
@@ -24,7 +25,7 @@ function OrderCard({ order }) {
           </a>
         </h2>
 
-        <span className="order-status">
+        <span className={`order-status${order.status === 'CANCELED' ? ' order-status-canceled' : ''}`}>
           {STATUS_LABELS[order.status] || order.status}
         </span>
       </div>
@@ -56,6 +57,8 @@ export default function Orders({ id }) {
   const [state, setState] = useState({ status: 'loading' });
   const [selection, setSelection] = useState('');
   const [saveStatus, setSaveStatus] = useState('idle');
+  const [cancelStatus, setCancelStatus] = useState('idle');
+  const [confirmingCancel, setConfirmingCancel] = useState(false);
   const endpoint = id ? `/api/orders/${id}` : '/api/orders';
 
   useEffect(() => {
@@ -112,6 +115,23 @@ export default function Orders({ id }) {
     }
   }
 
+  async function cancelOrder(){
+    setConfirmingCancel(false);
+    setCancelStatus('canceling');
+    try {
+      const response = await fetch(`${endpoint}/cancel`, {method: 'POST'});
+      if (response.status === 401){
+        window.location.href = '/login';
+        return;
+      }
+      if (!response.ok) throw new Error('Cancel Fail');
+      setState((current) => ({ ...current, data: { ...current.data, status: 'CANCELED' } }));
+      setCancelStatus('canceled');
+    } catch{
+      setCancelStatus('error')
+    }
+  }
+
   const { status, role, data } = state;
 
   return (
@@ -131,7 +151,36 @@ export default function Orders({ id }) {
       {status === 'ready' && id && (
         <article>
           <OrderCard order={data} />
-          {role === 'VENDOR' && (
+          {role === 'CUSTOMER' && CANCELABLE_STATUSES.includes(data.status) && (
+            <div className="order-actions">
+              <button type="button" className="order-cancel-button" onClick={() => setConfirmingCancel(true)} disabled={cancelStatus === 'canceling'}>
+                {cancelStatus === 'canceling' ? 'Canceling…' : 'Cancel Order'}
+              </button>
+            </div>
+          )}
+          {cancelStatus === 'canceled' && <p className="order-message order-message-success" role="status">Order canceled.</p>}
+          {cancelStatus === 'error' && (
+            <p className="order-message order-message-error" role = "alert">Unable to Cancel Order. Could already be shipped</p>
+          )}
+          {confirmingCancel && (
+            <div className="payment-overlay" onClick={() => setConfirmingCancel(false)}>
+              <section className="payment-modal confirm-modal" role="dialog" aria-modal="true"
+                aria-labelledby="cancel-title" onClick={(event) => event.stopPropagation()}>
+                <h2 id="cancel-title">Cancel this order?</h2>
+                <p>Order #{data.id} will be canceled. This can't be undone.</p>
+                <div className="confirm-actions">
+                  <button type="button" className="confirm-keep-button"
+                    onClick={() => setConfirmingCancel(false)}>
+                    Keep order
+                  </button>
+                  <button type="button" className="confirm-danger-button" onClick={cancelOrder}>
+                    Yes, cancel order
+                  </button>
+                </div>
+              </section>
+            </div>
+          )}
+          {role === 'VENDOR' && data.status !== 'CANCELED' && (
             <form onSubmit={save}>
               <label htmlFor="order-status">Update status</label>
               <select id="order-status" value={selection} disabled={saveStatus === 'saving'}
