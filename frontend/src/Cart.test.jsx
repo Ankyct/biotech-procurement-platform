@@ -128,6 +128,12 @@ it('displays cart items and calculates total', async () => {
 
   expect(screen.getByText('Price: $120.00')).toBeTruthy();
   expect(screen.getByText('Subtotal: $240.00')).toBeTruthy();
+  expect(screen.getByText('Total: $0.00')).toBeTruthy();
+
+  fireEvent.click(
+    screen.getByRole('checkbox', { name: 'Select PCR Kit' })
+  );
+
   expect(screen.getByText('Total: $240.00')).toBeTruthy();
 });
 
@@ -188,4 +194,106 @@ it('removes a product from the cart', async () => {
   expect(
     await screen.findByText('Your cart is empty.')
   ).toBeTruthy();
+});
+
+it('checks out only selected products', async () => {
+  let cartItems = [
+    {
+      productId: 1,
+      name: 'Sterile Pipette Tips',
+      vendor: 'Example Vendor',
+      price: 24.99,
+      quantity: 1,
+      subtotal: 24.99
+    },
+    {
+      productId: 2,
+      name: 'PCR Kit',
+      vendor: 'Example BioSupplier',
+      price: 120,
+      quantity: 2,
+      subtotal: 240
+    }
+  ];
+
+  const getCart = () => ({
+    items: cartItems,
+    totalQuantity: cartItems.reduce(
+      (sum, item) => sum + item.quantity, 0
+    ),
+    totalPrice: cartItems.reduce(
+      (sum, item) => sum + item.subtotal, 0
+    )
+  });
+
+  const fetchMock = vi.fn(async (url, options = {}) => {
+    const method = options.method || 'GET';
+
+    if (url === '/api/cart' && method === 'GET') {
+      return {
+        ok: true,
+        status: 200,
+        json: async () => getCart()
+      };
+    }
+
+    if (url === '/api/orders' && method === 'POST') {
+      const { selectedProductIds } = JSON.parse(options.body);
+
+      cartItems = cartItems.filter(
+        (item) => !selectedProductIds.includes(item.productId)
+      );
+
+      return {
+        ok: true,
+        status: 201,
+        json: async () => ({ orderIds: [1001] })
+      };
+    }
+
+    throw new Error(`Unexpected request: ${method} ${url}`);
+  });
+
+  vi.stubGlobal('fetch', fetchMock);
+
+  // Prevent navigation from affecting the test.
+  const originalLocation = window.location;
+
+  render(
+    <CartProvider>
+      <Cart />
+    </CartProvider>
+  );
+
+  expect(
+    await screen.findByRole('heading', { name: 'PCR Kit' })
+  ).toBeTruthy();
+
+  const checkoutButton = screen.getByRole('button', {
+    name: 'Checkout (0)'
+  });
+
+  expect(checkoutButton.disabled).toBe(true);
+
+  fireEvent.click(
+    screen.getByRole('checkbox', { name: 'Select PCR Kit' })
+  );
+
+  expect(screen.getByText('Total: $240.00')).toBeTruthy();
+
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Checkout (2)' })
+  );
+
+  await waitFor(() => {
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/orders',
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify({
+          selectedProductIds: [2]
+        })
+      })
+    );
+  });
 });

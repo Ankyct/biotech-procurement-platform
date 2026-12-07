@@ -8,6 +8,50 @@ const FULFILLMENT_STATUSES = {
 };
 const STATUS_LABELS = { CONFIRMED: 'Confirmed', ...FULFILLMENT_STATUSES };
 
+const formatPrice = (price) =>
+  new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD'
+  }).format(price);
+
+function OrderCard({ order }) {
+  return (
+    <article className="order-card">
+      <div className="order-card-header">
+        <h2>
+          <a href={`/orders/${order.id}`}>
+            ORDER #{order.id}
+          </a>
+        </h2>
+
+        <span className="order-status">
+          {STATUS_LABELS[order.status] || order.status}
+        </span>
+      </div>
+
+      <div className="order-card-items">
+        {order.items?.map((item, index) => (
+          <div className="order-card-item" key={index}>
+            <div>
+              <strong>{item.productName}</strong>
+              <p>Quantity: {item.quantity}</p>
+            </div>
+
+            <span>
+              Subtotal: {formatPrice(item.subtotal)}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      <div className="order-card-total">
+        <strong>Total</strong>
+        <strong>{formatPrice(order.total)}</strong>
+      </div>
+    </article>
+  );
+}
+
 export default function Orders({ id }) {
   const [state, setState] = useState({ status: 'loading' });
   const [selection, setSelection] = useState('');
@@ -78,19 +122,15 @@ export default function Orders({ id }) {
       {status === 'missing' && <p>Order not found.</p>}
       {status === 'error' && <p role="alert">Unable to load orders. Please try again.</p>}
       {status === 'ready' && !id && (data.length ? (
-        <ul>
+        <div className="orders-list">
           {data.map((order) => (
-            <li key={order.id}>
-              <a href={`/orders/${order.id}`}>#{order.id} · {order.itemName}</a>
-              {' — '}{STATUS_LABELS[order.status]}
-            </li>
+            <OrderCard key={order.id} order={order} />
           ))}
-        </ul>
+        </div>
       ) : <p>No orders yet.</p>)}
       {status === 'ready' && id && (
         <article>
-          <h2>{data.itemName}</h2>
-          <dl><div className="spec"><dt>Status</dt><dd>{STATUS_LABELS[data.status]}</dd></div></dl>
+          <OrderCard order={data} />
           {role === 'VENDOR' && (
             <form onSubmit={save}>
               <label htmlFor="order-status">Update status</label>

@@ -133,6 +133,47 @@ export function CartProvider({ children }) {
     }
   }
 
+  async function checkout(selectedProductIds) {
+    if (!selectedProductIds.length) {
+      throw new Error('Please select at least one product.');
+    }
+
+    try {
+      const response = await fetch('/api/orders', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          selectedProductIds
+        })
+      });
+
+      if (response.status === 401) {
+        redirectToLogin();
+        throw new Error('Please log in first.');
+      }
+
+      if (response.status === 403) {
+        throw new Error('Only customers can place orders.');
+      }
+
+      if (!response.ok) {
+        throw new Error('Unable to place your order.');
+      }
+
+      const result = await response.json();
+
+      // Refresh the cart after successful checkout.
+      await loadCart();
+
+      return result;
+    } catch (err) {
+      setError(err.message);
+      throw err;
+    }
+  }
+
   async function clearCart() {
     const response = await fetch('/api/cart', {
       method: 'DELETE'
@@ -168,7 +209,8 @@ export function CartProvider({ children }) {
         addToCart,
         updateQuantity,
         removeFromCart,
-        clearCart
+        clearCart,
+        checkout
       }}
     >
       {children}
