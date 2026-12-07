@@ -11,7 +11,7 @@ Implemented US1: User login system which allows a user to select customer or ven
 Contributed to the backend environment setup and implemented product search functionality. Primarily worked on the order processing flow, including adding products to the shopping cart, managing cart items, placing orders, and implementing a frontend-based simulated payment system. Also improved some pages layout, contributed to README documentation throughout the project, and tested the shopping cart and checkout functionality.
 
 #### - Naresh Kharel
-something
+implemented US2 and US9 throughout the frontend and backend. US2 was generally learning to use lombok to speed up the process with the controllers. There was also using the websockets and the @stomp to make it possible for both public and private chats between users. With US9, I implemented a way to cancel orders as long as they haven't been shipped or delivered from the vendor side. Vendor also cannot do anything to change a canceled order. This has been tested and seems to be working fine for all intents and purposes. 
 
 #### - Wanzi Xiao
 Implemented US5 and US8 across the frontend and backend. For US5, I connected product detail pages to vendor profiles and added a link that opens the vendor’s official website in a new tab when a URL is available. For US8, I built the order status workflow so vendors can update their own orders and customers can see the saved status on the order details page. I also added a fixed, collapsible sidebar that gives users access to Account and Orders from anywhere in the app.
@@ -270,3 +270,20 @@ Customers are given a new tab on the left sidebar menu called "Vendors" where th
 - A customer is able to see all vendors they have previously contacted.
 - Each vendor will have a link to their information and website.
 - Each vendor will also have an information bubble telling the customer how they interacted with the vendor in the past.
+
+## US9:Cancel an order
+
+Customers are given a cancel button on confirmed orders that haven't been shipped or delivered. There is a pop-up to ensure that canceling the order is the intent of the customer as well. 
+
+- A customer can click on a 'cancel' button to cancel confirmed orders (note that this is only for PCR Kits, the other items haven't been done currently)
+- A vendor cannot change the status of a canceled order
+
+The system changes the status of the order to "canceled" after the customer confirms they wish to cancel the order. 
+
+
+## US2: Send messages in chat panel
+
+There is a chat panel to interact with other users of the system. usernames can be set to anything that individual user sets it too. The chat panel is not generally accessible with the side bar and such, can only be accessed through the url by adding '/chat' to the end of the localhost url. 
+
+- Users can set username
+- Users are able to send public and private messages whether to one another (private) or just for everyone else in the chatroom to see. 
