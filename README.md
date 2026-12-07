@@ -1,9 +1,20 @@
 # Biotech Procurement Platform
 
-#### Team name: Undecided
+### Team name: Undecided
+(*Yeah, it is exactly called undecided*)
 
-#### Members: Simon Cochran, Kelly Zheng Feng, Naresh Kharel, Wanzi Xiao
+## Team Members and Contributions:
+#### - Simon Cochran
+something
 
+#### - Kelly Zheng Feng
+Contributed to the backend environment setup and implemented product search functionality. Primarily worked on the order processing flow, including adding products to the shopping cart, managing cart items, placing orders, and implementing a frontend-based simulated payment system. Also improved some pages layout, contributed to README documentation throughout the project, and tested the shopping cart and checkout functionality.
+
+#### - Naresh Kharel
+something
+
+#### - Wanzi Xiao
+something
 
 
 ## Project Purpose
@@ -191,6 +202,25 @@ Upon logging in, a new link pops up next to the now log out button and displays 
 
 Clicking on this will display the users profile, showing their email, preferred name, lab/company they are affiliated with, and account type. 
 
+Additional demo vendor accounts are available for testing vendor-specific orders:
+
+- **Vendor 1 (Example BioSupplier)**
+  - Email: `vendor@example.com`
+  - Password: `vendor123`
+  - Products: PCR Kit
+
+- **Vendor 2 (Example Vendor)**
+  - Email: `vendor2@example.com`
+  - Password: `vendor123`
+  - Products: Sterile Pipette Tips
+
+- **Vendor 3 (Example Lab Services)**
+  - Email: `vendor3@example.com`
+  - Password: `vendor123`
+  - Services: Pipette Calibration Service
+
+Each vendor can only view and manage orders associated with their own products or services.
+
 
 ## US6: Shopping Cart
 
@@ -205,3 +235,13 @@ Customers can add products and services to their shopping cart from the search r
 - **Customer:** Can view and manage their cart.
 - **Vendor:** Cannot see or use shopping cart features.
 - **Guest:** Can see Cart and Add to Cart, but must log in before using them.
+
+
+## US7: Place an Order
+
+Customers can select specific products from their shopping cart and proceed to checkout. The system calculates the total price based on the selected items and quantities. Once checkout is completed successfully, the system generates a unique order number, saves the order details, and associates each order with the corresponding vendor. Purchased items are removed from the cart, while unselected items remain. Customers can then view their orders, including product details, quantities, prices, and order statuses, in the Orders section.
+
+
+## US12: Pay for an Order
+
+Customers can complete checkout through a frontend-based simulated payment system that offers Credit/Debit Card, PayPal, and Venmo as payment options. The payment popup allows users to simulate either a successful or failed transaction without connecting to a real payment gateway. If the payment succeeds, the system displays a confirmation and proceeds with order creation through the backend. If it fails, an error message is displayed, no order is created, and the shopping cart remains unchanged so customers can try again. No real payment transactions are processed.
