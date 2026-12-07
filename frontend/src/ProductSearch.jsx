@@ -1,7 +1,41 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import AuthStatus from './AuthStatus';
+import CartQuantityControl from './CartQuantityControl';
 
 export default function ProductSearch() {
+    const [user, setUser] = useState(null);
+    const [authLoading, setAuthLoading] = useState(true);
+
+    useEffect(() => {
+    let active = true;
+
+    async function checkUser() {
+        try {
+        const response = await fetch('/api/auth/me');
+
+        if (!response.ok) {
+            if (active) setUser(null);
+            return;
+        }
+
+        const data = await response.json();
+        if (active) setUser(data);
+        } catch {
+        if (active) setUser(null);
+        } finally {
+        if (active) setAuthLoading(false);
+        }
+    }
+
+    checkUser();
+
+    return () => {
+        active = false;
+    };
+    }, []);
+
+    const isVendor = user?.role === 'VENDOR';
+
     const [keyword, setKeyword] = useState('');
     const [products, setProducts] = useState([]);
     const [status, setStatus] = useState('idle');
@@ -73,6 +107,12 @@ export default function ProductSearch() {
                                         ${Number(product.price).toFixed(2)}
                                     </p>
                                     <p>{product.description}</p>
+                                    
+                                    {!authLoading && !isVendor && (
+                                        <div className="product-card-cart">
+                                            <CartQuantityControl product={product} />
+                                        </div>
+                                    )}
                                 </article>
                             ))}
                         </div>
