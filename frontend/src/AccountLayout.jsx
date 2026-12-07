@@ -44,6 +44,10 @@ export default function AccountLayout({ section, children }) {
           <a href="/" aria-current={section === 'search' ? 'page' : undefined}>Search</a>
           <a href="/orders" aria-current={section === 'orders' ? 'true' : undefined}>Orders</a>
 
+          {isCustomer ? (
+            <a href="/vendor-interactions" aria-current={section === 'vendor-interactions' ? 'page' : undefined}>Vendors</a>
+          ) : null}
+
           {!user || isCustomer ? (
             <a href="/cart" aria-current={section === 'cart' ? 'page' : undefined}>Cart{count > 0 ? ` (${count})` : ''}</a>
           ) : null}
